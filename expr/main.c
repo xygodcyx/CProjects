@@ -20,19 +20,34 @@ struct Token {
 
 enum EXPRESSION_TYPE { ET_EXPRESS, ET_TERM, ET_NUMBER };
 
-struct Expression {
-  struct Token token;
-  enum EXPRESSION_TYPE type;
+enum OPERATOR_TYPE {
+  OT_ADD,
+  OT_SUB,
+  OT_MUL,
+  OT_DIV,
 };
 
-struct Segment {
+struct Expression {
   struct Token token;
-  struct Expression left_exp;
-  struct Expression right_exp;
+  // enum EXPRESSION_TYPE type;
+  char operator;
+  struct Expression* left_expr;
+  struct Expression* right_expr;
 };
 
 int g_token_index = 0;
 char g_current_char;
+char* source;
+
+struct Token next_token();
+
+void strcat_c(char* str, char c);
+
+void parse() {
+  struct Token token;
+  struct Expression root;
+  token = next_token();
+}
 
 void strcat_c(char* str, char c) {
   for (; *str; str++);  // note the terminating semicolon here.
@@ -48,15 +63,15 @@ void get_intger(char* expr, char* intger) {
   g_token_index -= 1;
 }
 
-struct Token tokenize(char* expr) {
+struct Token next_token() {
   struct Token token;
-  g_current_char = expr[g_token_index];
+  g_current_char = source[g_token_index];
   while (g_current_char) {
-    g_current_char = expr[g_token_index++];
+    g_current_char = source[g_token_index++];
     if (g_current_char >= '0' && g_current_char <= '9') {
       // number
       char intger[256] = "";
-      get_intger(expr, intger);
+      get_intger(source, intger);
       token.literal = intger;
       token.token_type = TT_INTGER;
       return token;
@@ -101,18 +116,11 @@ struct Token tokenize(char* expr) {
   return token;
 }
 
-void parse_expr(char* expr) {
-  struct Token token;
-  while ((token = tokenize(expr)).token_type != TT_EOF) {
-    printf("token: %s\n", token.literal);
-  }
-}
-
 int main(int argc, char* args[]) {
   if (argc <= 1) {
     return -1;
   }
-  char* expr = args[1];
-  parse_expr(expr);
+  source = args[1];
+  parse();
   return 0;
 }
